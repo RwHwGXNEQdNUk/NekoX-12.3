@@ -12,6 +12,9 @@ on:
       upload:
         description: 'Upload: If want ignore'
         required: false
+permissions:
+  contents: write
+
 jobs:
   ffmpeg:
     name: Native Build (FFmpeg)
@@ -260,6 +263,14 @@ jobs:
         with:
           name: Release
           path: ${{ env.APK }}
+      - name: Publish APK to GitHub Release
+        if: github.event.inputs.upload == 'y'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: NekoX 12.3.1 build ${{ github.run_number }}
+          files: ${{ env.APK }}/*.apk
+          token: ${{ secrets.GITHUB_TOKEN }}
   upload:
     name: Upload release
     if: github.event.inputs.upload != 'y'
