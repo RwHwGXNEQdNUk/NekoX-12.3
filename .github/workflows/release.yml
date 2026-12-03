@@ -234,6 +234,21 @@ jobs:
         run: |
           echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > TMessagesProj/release.keystore
           ls -l TMessagesProj/release.keystore
+      - name: Patch branding and api id
+        run: |
+          F=TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          sed -i 's|public static int APP_ID = 4;|public static int APP_ID = 36418950;|' $F
+          sed -i 's|public static String APP_HASH = "014b35b6184100b085b0d0572f9b5103";|public static String APP_HASH = "3c1b87853c355a8715a25175b4a29110";|' $F
+          sed -i 's|public static int OFFICAL_APP_ID = 4;|public static int OFFICAL_APP_ID = 36418950;|' $F
+          sed -i 's|public static String OFFICAL_APP_HASH = "014b35b6184100b085b0d0572f9b5103";|public static String OFFICAL_APP_HASH = "3c1b87853c355a8715a25175b4a29110";|' $F
+          sed -i 's|public static int TGX_APP_ID = 21724;|public static int TGX_APP_ID = 36418950;|' $F
+          sed -i 's|public static String TGX_APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";|public static String TGX_APP_HASH = "3c1b87853c355a8715a25175b4a29110";|' $F
+          grep -n "APP_ID\|APP_HASH" $F | head -8
+          sed -i 's|>Nagram</string>|>NekoX</string>|' TMessagesProj/src/main/res/values/strings_nekox.xml
+          sed -i 's|android:icon="@mipmap/ic_launcher_nagram"|android:icon="@mipmap/ic_launcher"|' TMessagesProj/src/main/AndroidManifest.xml
+          sed -i 's|android:roundIcon="@mipmap/ic_launcher_nagram_round"|android:roundIcon="@mipmap/ic_launcher_round"|' TMessagesProj/src/main/AndroidManifest.xml
+          grep -n "NekoX</string>" TMessagesProj/src/main/res/values/strings_nekox.xml | head -2
+          grep -n "android:icon" TMessagesProj/src/main/AndroidManifest.xml | head -3
       - name: Configure Gradle
         run: |
           sed -i "s/2000000000000/$(date +%s%3N)/g" gradle.properties
@@ -248,10 +263,13 @@ jobs:
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
           ALIAS_NAME: ${{ secrets.ALIAS_NAME }}
           ALIAS_PASS: ${{ secrets.ALIAS_PASS }}
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
         run: |
           ./gradlew TMessagesProj:assembleRelease
 
-          APK=$(find TMessagesProj/build/outputs/apk -name '*arm64-v8a*.apk')
+          APK=$(find TMessagesProj/build/outputs/apk -name '*arm64-v8a*.apk' | head -1)
           APK=$(dirname $APK)
           echo "APK=$APK" >> $GITHUB_ENV
       - name: Upload gradle.properties
