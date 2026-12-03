@@ -281,7 +281,7 @@ jobs:
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
           TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
         run: |
-          ./gradlew TMessagesProj:assembleRelease
+          ./gradlew TMessagesProj:assembleMiniDebug
 
           APK=$(find TMessagesProj/build/outputs/apk -name '*arm64-v8a*.apk' | head -1)
           APK=$(dirname $APK)
