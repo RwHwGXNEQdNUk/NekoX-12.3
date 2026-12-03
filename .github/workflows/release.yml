@@ -244,6 +244,10 @@ jobs:
           sed -i 's|public static int TGX_APP_ID = 21724;|public static int TGX_APP_ID = 36418950;|' $F
           sed -i 's|public static String TGX_APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";|public static String TGX_APP_HASH = "3c1b87853c355a8715a25175b4a29110";|' $F
           grep -n "APP_ID\|APP_HASH" $F | head -8
+          sed -i 's|applicationId = "xyz.nextalone.nagram"|applicationId = "xyz.nextalone"|' TMessagesProj/build.gradle
+          sed -i 's|"package_name": "xyz.nextalone.nagram"|"package_name": "xyz.nextalone"|' TMessagesProj/google-services.json
+          grep -n "applicationId" TMessagesProj/build.gradle | head -2
+          grep -n "package_name" TMessagesProj/google-services.json | head -2
           sed -i 's|>Nagram</string>|>NekoX</string>|' TMessagesProj/src/main/res/values/strings_nekox.xml
           sed -i 's|android:icon="@mipmap/ic_launcher_nagram"|android:icon="@mipmap/ic_launcher"|' TMessagesProj/src/main/AndroidManifest.xml
           sed -i 's|android:roundIcon="@mipmap/ic_launcher_nagram_round"|android:roundIcon="@mipmap/ic_launcher_round"|' TMessagesProj/src/main/AndroidManifest.xml
