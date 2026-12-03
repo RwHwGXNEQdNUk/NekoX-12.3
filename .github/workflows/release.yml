@@ -262,10 +262,15 @@ jobs:
         with:
           path: ~/.gradle
           key: gradle-${{ hashFiles('**/*.gradle') }}
-      - name: Clean prebuilt libs so CMake builds them
+      - name: Use official native libs (known-good on device)
         run: |
-          rm -rf TMessagesProj/src/main/libs TMessagesProj/build/intermediates/cxx
-          echo cleaned
+          curl -sSL -o /tmp/off.apk https://github.com/NextAlone/Nagram/releases/download/1229/Nagram-v12.3.1.1229-arm64-v8a.apk
+          ls -l /tmp/off.apk
+          mkdir -p TMessagesProj/src/main/libs/arm64-v8a TMessagesProj/src/main/libs/armeabi-v7a
+          unzip -o -j /tmp/off.apk "lib/arm64-v8a/*" -d TMessagesProj/src/main/libs/arm64-v8a/
+          unzip -o -j /tmp/off.apk "lib/armeabi-v7a/*" -d TMessagesProj/src/main/libs/armeabi-v7a/ 2>/dev/null || true
+          ls -l TMessagesProj/src/main/libs/arm64-v8a
+          rm -rf TMessagesProj/build/intermediates/cxx
 
       - name: Release Build
         env:
@@ -273,7 +278,6 @@ jobs:
           ALIAS_NAME: ${{ secrets.ALIAS_NAME }}
           ALIAS_PASS: ${{ secrets.ALIAS_PASS }}
           LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
-          COMPILE_NATIVE: "1"
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
           TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
         run: |
