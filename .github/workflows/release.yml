@@ -262,12 +262,18 @@ jobs:
         with:
           path: ~/.gradle
           key: gradle-${{ hashFiles('**/*.gradle') }}
+      - name: Clean prebuilt libs so CMake builds them
+        run: |
+          rm -rf TMessagesProj/src/main/libs TMessagesProj/build/intermediates/cxx
+          echo cleaned
+
       - name: Release Build
         env:
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
           ALIAS_NAME: ${{ secrets.ALIAS_NAME }}
           ALIAS_PASS: ${{ secrets.ALIAS_PASS }}
           LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          COMPILE_NATIVE: "1"
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
           TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
         run: |
