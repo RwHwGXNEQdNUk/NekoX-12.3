@@ -245,6 +245,8 @@ jobs:
           sed -i 's|public static String TGX_APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";|public static String TGX_APP_HASH = "3c1b87853c355a8715a25175b4a29110";|' $F
           grep -n "APP_ID\|APP_HASH" $F | head -8
           sed -i 's|applicationId = "xyz.nextalone.nagram"|applicationId = "xyz.nextalone"|' TMessagesProj/build.gradle
+          sed -i 's|catch (Error e) {|catch (Error e) { android.util.Log.e("NKX_LIB", "loadfail", e);|g' TMessagesProj/src/main/java/org/telegram/messenger/NativeLoader.java
+          grep -c "NKX_LIB" TMessagesProj/src/main/java/org/telegram/messenger/NativeLoader.java
           sed -i 's|"package_name": "xyz.nextalone.nagram"|"package_name": "xyz.nextalone"|' TMessagesProj/google-services.json
           grep -n "applicationId" TMessagesProj/build.gradle | head -2
           grep -n "package_name" TMessagesProj/google-services.json | head -2
@@ -281,7 +283,7 @@ jobs:
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
           TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
         run: |
-          ./gradlew TMessagesProj:assembleMiniDebug
+          ./gradlew TMessagesProj:assembleRelease
 
           APK=$(find TMessagesProj/build/outputs/apk -name '*arm64-v8a*.apk' | head -1)
           APK=$(dirname $APK)
